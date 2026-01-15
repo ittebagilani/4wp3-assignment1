@@ -1,0 +1,55 @@
+body {
+    margin: 0;
+    font-family: sans-serif;
+  }
+  
+  header {
+    padding: 1rem;
+    background: #222;
+    color: white;
+  }
+  
+  .container {
+    display: flex;
+    height: calc(100vh - 100px);
+  }
+  
+  #sidebar {
+    width: 350px;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  
+  #map {
+    flex: 1;
+  }
+  
+  form input, form textarea, form button {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  li {
+    list-style: none;
+    padding: 0.5rem;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  li.active {
+    background: #eef;
+  }
+  
+  @media (max-width: 768px) {
+    .container {
+      flex-direction: column;
+    }
+  
+    #sidebar {
+      width: 100%;
+    }
+  
+    #map {
+      height: 300px;
+    }
+  }
+  
