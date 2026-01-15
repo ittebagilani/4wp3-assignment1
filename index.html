@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Walking Tour Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Create Your Own Walking Tour</h1>
+    <p>Add landmarks, photos, and explore them on the map.</p>
+  </header>
+
+  <main class="container">
+    <section id="sidebar">
+      <form id="landmarkForm">
+        <input id="title" placeholder="Landmark name" required />
+        <textarea id="description" placeholder="Description" required></textarea>
+
+        <input type="file" id="image" accept="image/*" required />
+
+        <input id="lat" placeholder="Latitude" />
+        <input id="lng" placeholder="Longitude" />
+
+        <button type="button" id="geoBtn">Use My Location</button>
+        <button type="submit">Add Landmark</button>
+
+        <p id="error"></p>
+      </form>
+
+      <input id="filter" placeholder="Filter landmarks..." />
+
+      <ul id="landmarkList"></ul>
+    </section>
+
+    <section id="map"></section>
+  </main>
+
+  <script src="app.js"></script>
+  {% comment %} <script async
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap">
+  </script> {% endcomment %}
+</body>
+</html>
