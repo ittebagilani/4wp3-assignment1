@@ -24,6 +24,12 @@ function createMap(latitude, longitude) {
 
 const form = document.getElementById("landmarkForm");
 const error = document.getElementById("error");
+const titleInput = document.getElementById("title");
+const descriptionInput = document.getElementById("description");
+const imageInput = document.getElementById("image");
+const latInput = document.getElementById("lat");
+const lngInput = document.getElementById("lng");
+
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -60,5 +66,35 @@ function addOrEditLandmark() {
   } else {
     saveLandmark(null, title, description, lat, lng);
   }
+}
+
+function saveLandmark(image, title, description, lat, lng) {
+    if (editingId) {
+        const lm = landmarks.find(l => l.id === editingId);
+        lm.title = title;
+        lm.description = description;
+        lm.lat = lat;
+        lm.lng = lng;
+
+        if (image) lm.image = image;
+        updateMarker(lm);
+        editingId = null;
+    } else {
+        const landmark = {
+            id: Date.now(),
+            title,
+            description,
+            image,
+            lat,
+            lng,
+            visible: true
+        };
+        landmarks.push(landmark);
+        addMarker(landmark);
+    }
+
+    saveToStorage();
+    renderList();
+    form.reset();
 }
 
