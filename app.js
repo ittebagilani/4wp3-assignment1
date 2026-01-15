@@ -30,7 +30,6 @@ const imageInput = document.getElementById("image");
 const latInput = document.getElementById("lat");
 const lngInput = document.getElementById("lng");
 
-
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   addOrEditLandmark();
@@ -56,45 +55,73 @@ function addOrEditLandmark() {
 
   error.textContent = "";
 
-  if(!file) {
+  if (!file) {
     const reader = new FileReader();
     reader.onload = (e) => {
-        saveLandmark(reader.result, title, description, lat, lng);
+      saveLandmark(reader.result, title, description, lat, lng);
     };
     reader.readAsDataURL(file);
-
   } else {
     saveLandmark(null, title, description, lat, lng);
   }
 }
 
 function saveLandmark(image, title, description, lat, lng) {
-    if (editingId) {
-        const lm = landmarks.find(l => l.id === editingId);
-        lm.title = title;
-        lm.description = description;
-        lm.lat = lat;
-        lm.lng = lng;
+  if (editingId) {
+    const lm = landmarks.find((l) => l.id === editingId);
+    lm.title = title;
+    lm.description = description;
+    lm.lat = lat;
+    lm.lng = lng;
 
-        if (image) lm.image = image;
-        updateMarker(lm);
-        editingId = null;
-    } else {
-        const landmark = {
-            id: Date.now(),
-            title,
-            description,
-            image,
-            lat,
-            lng,
-            visible: true
-        };
-        landmarks.push(landmark);
-        addMarker(landmark);
-    }
+    if (image) lm.image = image;
+    updateMarker(lm);
+    editingId = null;
+  } else {
+    const landmark = {
+      id: Date.now(),
+      title,
+      description,
+      image,
+      lat,
+      lng,
+      visible: true,
+    };
+    landmarks.push(landmark);
+    addMarker(landmark);
+  }
 
-    saveToStorage();
-    renderList();
-    form.reset();
+//   saveToStorage();
+//   renderList();
+  form.reset();
 }
+
+function addMarker(landmark) {
+  const marker = new google.maps.Marker({
+    position: { lat: landmark.lat, lng: landmark.lng },
+    map,
+  });
+
+  const imgHtml = landmark.image
+  ? `<img src="${landmark.image}" width="200" />`
+  : "<p>No image available</p>";
+
+  const infoWindow = new google.maps.InfoWindow({
+    content: `
+        <div class="marker-info">
+            <h3>${landmark.title}</h3>
+            <p>${landmark.description}</p>
+            ${imgHtml}
+        </div>
+        `,
+  });
+
+  marker.addListener("click", () => {
+    infoWindow.open(map, marker);
+    highlightListItem(landmark.id);
+  });
+
+  markers[landmark.id] = marker;
+}
+
 
