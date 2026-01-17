@@ -122,7 +122,7 @@ function saveLandmark(image, title, description, lat, lng) {
   }
 
   //   saveToStorage();
-  //   renderList();
+  renderList();
   form.reset();
 }
 
@@ -177,4 +177,73 @@ function updateMarker(landmark) {
 function highlightListItem(id) {
   document.querySelectorAll("li").forEach(li => li.classList.remove("active"));
   document.getElementById(`lm-${id}`)?.classList.add("active");
+}
+
+
+function deleteLandmark(id) {
+  landmarks = landmarks.filter(l => l.id !== id);
+
+  const marker = markers[id];
+
+  if (isLegacyMarker(marker)) {
+    marker.setMap(null);
+  } else {
+    marker.map = null;
+  }
+
+  delete markers[id];
+  renderList();
+}
+
+
+function startEdit(lm) {
+  editingId = lm.id;
+  titleInput.value = lm.title;
+  descriptionInput.value = lm.description;
+  latInput.value = lm.lat;
+  lngInput.value = lm.lng;
+}
+
+document.getElementById("filter").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("#landmarkList li").forEach(li => {
+    li.style.display = li.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+});
+
+
+function renderList() {
+  const list = document.getElementById("landmarkList");
+  list.innerHTML = "";
+
+  landmarks.forEach((lm) => {
+    const li = document.createElement("li");
+
+    li.id = `lm-${lm.id}`;
+    li.textContent = lm.title;
+
+    li.onClick = () => {
+      map.panTo({ lat: lm.lat, lng: lm.lng });
+      highlightListItem(lm.id);
+    };
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.onclick = (e) => {
+      e.stopPropagation();
+      startEdit(lm);
+    }
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = (e) => {
+      e.stopPropagation();
+      deleteLandmark(lm.id);
+    }
+
+    li.appendChild(editBtn);
+    li.appendChild(deleteBtn);
+
+    list.appendChild(li);
+  })
 }
