@@ -4,6 +4,34 @@ let landmarks = [];
 let markers = {};
 let editingId = null;
 
+function isLegacyMarker(marker) {
+  // google.maps.Marker has setPosition(). AdvancedMarkerElement does not.
+  return marker && typeof marker.setPosition === "function";
+}
+
+function createMarker(position) {
+  // Prefer the new marker library, but keep a safe fallback for older loads.
+  if (google.maps.marker?.AdvancedMarkerElement) {
+    return new google.maps.marker.AdvancedMarkerElement({
+      position,
+      map,
+    });
+  }
+
+  return new google.maps.Marker({
+    position,
+    map,
+  });
+}
+
+function setMarkerPosition(marker, position) {
+  if (isLegacyMarker(marker)) {
+    marker.setPosition(position);
+  } else {
+    marker.position = position;
+  }
+}
+
 function initMap() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -55,9 +83,11 @@ function addOrEditLandmark() {
 
   error.textContent = "";
 
-  if (!file) {
+  // If a file is selected, read it as a data URL so it can be displayed in the InfoWindow.
+  // If no file is selected (common when editing), keep the existing image.
+  if (file) {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = () => {
       saveLandmark(reader.result, title, description, lat, lng);
     };
     reader.readAsDataURL(file);
@@ -91,33 +121,28 @@ function saveLandmark(image, title, description, lat, lng) {
     addMarker(landmark);
   }
 
-//   saveToStorage();
-//   renderList();
+  //   saveToStorage();
+  //   renderList();
   form.reset();
 }
 
 function addMarker(landmark) {
-  const marker = new google.maps.Marker({
-    position: { lat: landmark.lat, lng: landmark.lng },
-    map,
-  });
+  const marker = createMarker({ lat: landmark.lat, lng: landmark.lng });
 
-  const imgHtml = landmark.image
-  ? `<img src="${landmark.image}" width="200" />`
-  : "<p>No image available</p>";
+  const imgHtml = landmark.image ?
+    `<img src="${landmark.image}" width="200" />` : "<p>No image available</p>";
 
   const infoWindow = new google.maps.InfoWindow({
-    content: `
-        <div class="marker-info">
-            <h3>${landmark.title}</h3>
-            <p>${landmark.description}</p>
-            ${imgHtml}
-        </div>
-        `,
+    content: `<div class="marker-info">
+    <h3>${landmark.title}</h3>
+    <p>${landmark.description}</p>
+    ${imgHtml}
+    </div>`
+
   });
 
   marker.addListener("click", () => {
-    infoWindow.open(map, marker);
+    infoWindow.open({ map, anchor: marker });
     highlightListItem(landmark.id);
   });
 
@@ -125,3 +150,31 @@ function addMarker(landmark) {
 }
 
 
+function updateMarker(landmark) {
+  const marker = markers[landmark.id];
+  setMarkerPosition(marker, { lat: landmark.lat, lng: landmark.lng });
+
+  const imgHtml = landmark.image ?
+    `<img src="${landmark.image}" width="200" />` : "<p>No image available</p>";
+
+  const infoWindow = new google.maps.InfoWindow({
+    content: `<div class="marker-info">
+    <h3>${landmark.title}</h3>
+    <p>${landmark.description}</p>
+    ${imgHtml}
+    </div>`
+
+  });
+
+  // Prevent duplicate listeners when updating an existing marker.
+  google.maps.event.clearInstanceListeners(marker);
+  marker.addListener("click", () => {
+    infoWindow.open({ map, anchor: marker });
+    highlightListItem(landmark.id);
+  });
+}
+
+function highlightListItem(id) {
+  document.querySelectorAll("li").forEach(li => li.classList.remove("active"));
+  document.getElementById(`lm-${id}`)?.classList.add("active");
+}
