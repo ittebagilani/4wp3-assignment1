@@ -48,6 +48,26 @@ function createMap(latitude, longitude) {
     center: { lat: latitude, lng: longitude },
     zoom: 14,
   });
+  loadFromStorage();
+}
+
+function saveToStorage() {
+  localStorage.setItem("landmarks", JSON.stringify(landmarks));
+}
+
+function loadFromStorage() {
+  const stored = localStorage.getItem("landmarks");
+  if (stored) {
+    try {
+      landmarks = JSON.parse(stored);
+      landmarks.forEach((lm) => {
+        addMarker(lm);
+      });
+      renderList();
+    } catch (e) {
+      console.error("Error loading landmarks from storage:", e);
+    }
+  }
 }
 
 const form = document.getElementById("landmarkForm");
@@ -57,10 +77,25 @@ const descriptionInput = document.getElementById("description");
 const imageInput = document.getElementById("image");
 const latInput = document.getElementById("lat");
 const lngInput = document.getElementById("lng");
+const geoBtn = document.getElementById("geoBtn");
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   addOrEditLandmark();
+});
+
+geoBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      latInput.value = pos.coords.latitude.toFixed(6);
+      lngInput.value = pos.coords.longitude.toFixed(6);
+      error.textContent = "";
+    },
+    () => {
+      error.textContent = "Unable to get your location";
+    }
+  );
 });
 
 function addOrEditLandmark() {
@@ -121,7 +156,7 @@ function saveLandmark(image, title, description, lat, lng) {
     addMarker(landmark);
   }
 
-  //   saveToStorage();
+  saveToStorage();
   renderList();
   form.reset();
 }
@@ -192,6 +227,32 @@ function deleteLandmark(id) {
   }
 
   delete markers[id];
+  saveToStorage();
+  renderList();
+}
+
+function toggleMarkerVisibility(id) {
+  const landmark = landmarks.find(l => l.id === id);
+  if (!landmark) return;
+
+  landmark.visible = !landmark.visible;
+  const marker = markers[id];
+
+  if (landmark.visible) {
+    if (isLegacyMarker(marker)) {
+      marker.setMap(map);
+    } else {
+      marker.map = map;
+    }
+  } else {
+    if (isLegacyMarker(marker)) {
+      marker.setMap(null);
+    } else {
+      marker.map = null;
+    }
+  }
+
+  saveToStorage();
   renderList();
 }
 
@@ -202,6 +263,10 @@ function startEdit(lm) {
   descriptionInput.value = lm.description;
   latInput.value = lm.lat;
   lngInput.value = lm.lng;
+  imageInput.value = "";
+  if (lm.image) {
+    error.textContent = "Current image will be kept unless you select a new one";
+  }
 }
 
 document.getElementById("filter").addEventListener("input", e => {
@@ -220,12 +285,28 @@ function renderList() {
     const li = document.createElement("li");
 
     li.id = `lm-${lm.id}`;
-    li.textContent = lm.title;
+
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "landmark-title";
+    titleSpan.textContent = lm.title;
+
+    li.appendChild(titleSpan);
 
     li.onClick = () => {
       map.panTo({ lat: lm.lat, lng: lm.lng });
       highlightListItem(lm.id);
     };
+
+    const buttonsDiv = document.createElement("div");
+    buttonsDiv.className = "landmark-buttons";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.textContent = lm.visible ? "Hide" : "Show";
+    toggleBtn.className = "toggle-btn";
+    toggleBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleMarkerVisibility(lm.id);
+    }
 
     const editBtn = document.createElement("button");
     editBtn.textContent = "Edit";
@@ -241,8 +322,10 @@ function renderList() {
       deleteLandmark(lm.id);
     }
 
-    li.appendChild(editBtn);
-    li.appendChild(deleteBtn);
+    buttonsDiv.appendChild(toggleBtn);
+    buttonsDiv.appendChild(editBtn);
+    buttonsDiv.appendChild(deleteBtn);
+    li.appendChild(buttonsDiv);
 
     list.appendChild(li);
   })

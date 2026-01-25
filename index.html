@@ -15,21 +15,23 @@
   <main class="container">
     <section id="sidebar">
       <form id="landmarkForm">
+        <h3 class="form-title">Add a New Landmark</h3>
         <input id="title" placeholder="Landmark name" required />
         <textarea id="description" placeholder="Description" required></textarea>
 
         <input type="file" id="image" accept="image/*" required />
 
-        <input id="lat" placeholder="Latitude" />
-        <input id="lng" placeholder="Longitude" />
+        <input id="lat" placeholder="Latitude" type="number" step="any" />
+        <input id="lng" placeholder="Longitude" type="number" step="any" />
 
         <button type="button" id="geoBtn">Use My Location</button>
-        <button type="submit">Add Landmark</button>
+        <button type="submit">+ Add Landmark</button>
 
         <p id="error"></p>
       </form>
 
-      <input id="filter" placeholder="Filter landmarks..." />
+      <h3 class="landmarks-title">Your Landmarks</h3>
+      <input id="filter" placeholder="Search landmarks..." />
 
       <ul id="landmarkList"></ul>
     </section>
